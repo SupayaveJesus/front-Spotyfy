@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@theme {
+    --color-primary: #f8fafc;    /* Blanco casi puro */
+    --color-accent: #000000;     /* Negro para contraste */
+    --color-secondary: #e2e8f0;  /* Gris muy claro */
+    --color-tertiary: #cbd5e1;   /* Gris claro */
+    --color-muted: #64748b;      /* Gris medio para texto */
+}
+  /* Custom scrollbar styling with transition */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-primary);
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: var(--color-secondary);
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+  }
+
+  body{
+    user-select: none;
+  }
+  *{
+    scroll-behavior: smooth;
+  }
+  
+  .gradient-bg {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  }

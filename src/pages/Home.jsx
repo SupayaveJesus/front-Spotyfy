@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
+import { useLocation } from 'react-router-dom';
 import axios from "axios";
 import ListHorinzontal from "../components/ListHorinzontal";
 import MyContext from '../context/Context';
@@ -6,12 +7,13 @@ import TabsHeader from '../components/TabsHeader';
 import { FaPlay, FaPause, FaHeart } from 'react-icons/fa';
 
 const Home = () => {
+    const location = useLocation();
     const [genres, setGenres] = useState([]);
     const [artists, setArtists] = useState([]);
     const [albums, setAlbums] = useState([]);
     const [songs, setSongs] = useState([]);
     const { playSong } = useContext(MyContext);
-    const [activeTab, setActiveTab] = useState('genres');
+    const [activeTab, setActiveTab] = useState(location.state?.activeTab || 'genres');
 
     useEffect(() => {
         fetchGenres();
@@ -19,33 +21,42 @@ const Home = () => {
         fetchAlbums();
         fetchSongs();
     }, []);
+
+    // Actualizar tab cuando llegue desde sidebar
+    useEffect(() => {
+        if (location.state?.activeTab) {
+            setActiveTab(location.state.activeTab);
+        }
+    }, [location.state]);
    
     const fetchGenres = async () => {
         try {
             const response = await axios.get("http://localhost:3000/genres");
+            console.log('Géneros obtenidos:', response.data);
             setGenres(response.data);
         } catch (error) {
             console.error("Error fetching genres:", error);
         }
-
     };
+    
     const fetchArtists = async () => {
         try {
             const response = await axios.get("http://localhost:3000/artists");
+            console.log('Artistas obtenidos:', response.data);
             setArtists(response.data);
         } catch (error) {
             console.error("Error fetching artists:", error);
         }
-
     };
+    
     const fetchAlbums = async () => {
         try {
             const response = await axios.get("http://localhost:3000/albums");
+            console.log('Álbumes obtenidos:', response.data);
             setAlbums(response.data);
         } catch (error) {
             console.error("Error fetching albums:", error);
         }
-
     };
     const fetchSongs = async () => {
         try {
@@ -66,7 +77,7 @@ const Home = () => {
                         items={genres}
                         getName={(item) => item.name}
                         getImage={(item) => item.image}
-                        getLink={(item) => `/genre/${item.id}`}
+                        getLink={(item) => `/genres/${item.id}`}
                     />
                 </div>
             )}
@@ -77,7 +88,7 @@ const Home = () => {
                         items={artists}
                         getName={(item) => item.name}
                         getImage={(item) => item.image}
-                        getLink={(item) => `/artist/${item.id}`}
+                        getLink={(item) => `/artists/${item.id}`}
                     />
                 </div>
             )}
@@ -88,7 +99,7 @@ const Home = () => {
                         items={albums}
                         getName={(item) => item.name}
                         getImage={(item) => item.image}
-                        getLink={(item) => `/album/${item.id}`}
+                        getLink={(item) => `/albums/${item.id}`}
                     />
                 </div>
             )}
@@ -99,30 +110,41 @@ const Home = () => {
                         {songs.map((song) => (
                             <div
                                 key={song.id}
-                                className="bg-secondary rounded-lg shadow-lg p-4 hover:bg-tertiary transition-colors cursor-pointer"
+                                className="bg-gray-800 rounded-lg shadow-lg p-4 hover:bg-gray-700 transition-all cursor-pointer group border border-gray-700"
                             >
-                                <h2 className="text-lg font-semibold">{song.name}</h2>
-                                <div className="flex items-center space-x-2 mt-2">
-                                    <button
-                                        onClick={() =>
-                                            playSong({
-                                                id: song.id,
-                                                name: song.name,
-                                                file: song.file,
-                                                album: {
-                                                    image: song.album?.image || '/song-placeholder.png',
-                                                    name: song.album?.name || 'Desconocido',
-                                                    artist: {
-                                                        name: song.album?.artist?.name || 'Artista desconocido'
+                                <div className="flex items-center space-x-3">
+                                    <div className="relative">
+                                        <img
+                                            src={song.album?.image ? `http://localhost:3000/${song.album.image}` : '/song-placeholder.png'}
+                                            alt={song.album?.name}
+                                            className="w-12 h-12 object-cover rounded-md"
+                                        />
+                                        <button
+                                            onClick={() =>
+                                                playSong({
+                                                    id: song.id,
+                                                    name: song.name,
+                                                    file: song.file,
+                                                    album: {
+                                                        image: song.album?.image || '/song-placeholder.png',
+                                                        name: song.album?.name || 'Desconocido',
+                                                        artist: {
+                                                            name: song.album?.artist?.name || 'Artista desconocido'
+                                                        }
                                                     }
-                                                }
-                                            })
-                                        }
-                                        className="bg-green-500 hover:bg-green-400 text-black p-2 rounded-full transition-colors"
-                                    >
-                                        <FaPlay size={12} />
-                                    </button>
-                                   
+                                                })
+                                            }
+                                            className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-60 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-all rounded-md"
+                                        >
+                                            <FaPlay size={16} />
+                                        </button>
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <h3 className="text-white font-medium truncate">{song.name}</h3>
+                                        <p className="text-gray-400 text-sm truncate">
+                                            {song.album?.artist?.name || 'Artista desconocido'}
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
                         ))}

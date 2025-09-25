@@ -45,7 +45,7 @@ const Table = ({ columns, data = [], onEdit, onDelete }) => {
                             {/* Actions column */}
                             <td className="border border-gray-700 px-4 py-2">
                                 <button
-                                    onClick={() => onEdit(item)}
+                                    onClick={() => onEdit(item.id)}
                                     className="text-blue-400 hover:text-blue-300 font-medium mr-2"
                                 >
                                     Editar

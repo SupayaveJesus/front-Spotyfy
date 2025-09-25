@@ -11,7 +11,7 @@ const Layout = () => {
     <div className="flex h-screen bg-primary">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
-        <main className={`flex-1 overflow-y-auto p-6 ${bgClass}`}>
+        <main className={`flex-1 overflow-y-auto p-6 ${bgClass} pb-24`}>
           <Outlet />
         </main>
         <PlayerBar />
